@@ -1,6 +1,0 @@
-import { ALBUM_TRACKS } from '@/data/albumAudio'
-import { albums } from '@/data/interior'
-import { useRecordPlayer } from '@/hooks/useRecordPlayer'
-import { useInterior } from '@/hooks/useInterior'
-import { toggleRecordPlayback, seekRecord } from './HouseMediaRuntime'
-export function RecordPanel(){const s=useRecordPlayer();return <section className="home-activity" aria-label="床头唱片机"><strong>床头唱片角</strong><div className="record-albums">{albums.map(a=><button key={a.id} aria-pressed={s.album===a.id} onClick={()=>{useRecordPlayer.getState().select(a.id);useInterior.getState().go('records')}}><img src={a.src} alt=""/><span>{ALBUM_TRACKS[a.id]}</span></button>)}</div>{s.album&&<p className="record-track">{ALBUM_TRACKS[s.album]}</p>}<p role="status">{s.message}</p><div className="indoor-actions"><button disabled={!['playing','paused','error'].includes(s.stage)} onClick={()=>void toggleRecordPlayback()}>{s.stage==='playing'?'暂停':'播放'}</button><button disabled={!s.album} onClick={s.eject}>收回唱片</button></div><label>唱片音量<input aria-label="唱片音量" type="range" min={0} max={1} step={.05} value={s.volume} onChange={e=>useRecordPlayer.setState({volume:Number(e.target.value)})}/></label>{s.duration>0&&<label>播放进度<input aria-label="唱片播放进度" type="range" min={0} max={s.duration} step={1} value={s.current} onChange={e=>seekRecord(Number(e.target.value))}/></label>}</section>}
