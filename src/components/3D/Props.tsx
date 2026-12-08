@@ -14,7 +14,7 @@ export const ANCHORS = {
   boat: new THREE.Vector3(15.2, 1.0, 9.4),
   campfire: new THREE.Vector3(CAMPFIRE[0], CAMPFIRE[1]+1.4, CAMPFIRE[2]),
   mailbox: new THREE.Vector3(3.5, 3.1, 5.0),
-  door: new THREE.Vector3(0, 3.6, 3.6),
+  door: new THREE.Vector3(.36, 3.33, 1.43),
 } as const
 
 /* ────────────────────────── 木栈道 ────────────────────────── */

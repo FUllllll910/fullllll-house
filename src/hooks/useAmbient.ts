@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 /** 全局音效总线：useAmbient 挂在 Hud 上，任何组件都能 import sfx 触发音效 */
 let ambientMutedGlobal = true
+let chimeContext: AudioContext | null = null
 const listeners = new Set<(muted: boolean) => void>()
 
 function playSfx(url: string, volume = 0.5) {
@@ -15,6 +16,23 @@ function playSfx(url: string, volume = 0.5) {
 export const sfx = {
   click: () => playSfx('./audio/click.wav', 0.45),
   door: () => playSfx('./audio/door.wav', 0.55),
+  chime: () => {
+    if (ambientMutedGlobal) return
+    try {
+      chimeContext ??= new AudioContext()
+      const context = chimeContext
+      void context.resume().then(() => {
+        if (ambientMutedGlobal) return
+        ;[880, 1174.66, 1567.98].forEach((hz, i) => {
+          const voice=context.createOscillator(), gain=context.createGain(), at=context.currentTime+i*.055
+          voice.type='sine';voice.frequency.value=hz
+          gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.035,at+.008);gain.gain.exponentialRampToValueAtTime(.0001,at+1.5)
+          voice.connect(gain);gain.connect(context.destination);voice.start(at);voice.stop(at+1.6)
+          voice.onended=()=>{voice.disconnect();gain.disconnect()}
+        })
+      }).catch(()=>{})
+    } catch { /* The visual chime still works without browser audio permission. */ }
+  },
 }
 
 /**

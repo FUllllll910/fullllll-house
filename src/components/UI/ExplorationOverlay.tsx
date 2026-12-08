@@ -1,3 +1,5 @@
+import { useLittleMoments } from '@/hooks/useLittleMoments'
+import { sfx } from '@/hooks/useAmbient'
 import { useKeepsakes } from '@/hooks/useKeepsakes'
 import { useBoatTour } from '@/hooks/useBoatTour'
 import { startBoatRide } from './BoatTourOverlay'
@@ -70,8 +72,10 @@ export function ExplorationOverlay(){
    {spot==='fire'&&<button disabled={busy} onClick={()=>story('skills')}>聊聊工具与技能</button>}
    {spot==='mailbox'&&<button disabled={busy} onClick={()=>{useExploration.getState().reset();useStore.getState().setSection('contact')}}>打开联系方式</button>}
    {spot==='seat'&&<button disabled={busy} onClick={()=>begin('reading')}>去看看猫咪救助日志</button>}
+   {spot==='chime'&&<button disabled={busy} onClick={()=>{useLittleMoments.getState().ringChime();sfx.chime()}}>轻轻拨动风铃</button>}
    {spot==='chime'&&<button disabled={busy} onClick={()=>{useExploration.getState().reset();useStore.getState().enterHouse()}}>进屋参观</button>}
   </div>
+  {!busy&&spot==='chime'&&<small>风铃会轻轻摇晃；打开右上角声音，可听到铃声。</small>}
   {!busy&&lampControls}
   <details className="context-disclosure" key={spot}><summary>去别处看看</summary><div className="context-action-list">{Object.entries(FOCUS_SPOTS).filter(([id])=>id!==spot&&!id.startsWith('shell-')&&id!=='shellRight').map(([id,s])=><button key={id} disabled={busy} onClick={()=>begin(id as FocusId)}>{s.title}</button>)}</div></details>
   {!busy&&<small>{sand?'按住拖动写字，点击“写好了”恢复转头。':'拖动 / 方向键环顾 · 点击物件进行互动'}</small>}

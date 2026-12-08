@@ -17,12 +17,14 @@ function Hotspot({
   action,
   labelZh,
   labelEn,
+  door = false,
 }: {
   position: THREE.Vector3 | [number, number, number]
   section?: SectionId
   action?: () => void
   labelZh?: string
   labelEn?: string
+  door?: boolean
 }) {
   const ringRef = useRef<THREE.Mesh>(null)
   const dotRef = useRef<THREE.Mesh>(null)
@@ -36,13 +38,13 @@ function Hotspot({
     if (ringRef.current) {
       const pulse = reduceMotion ? 1 : 1 + Math.sin(t * 1.3) * 0.08
       ringRef.current.scale.setScalar((hovered ? 1.5 : 1) * pulse)
-      ringRef.current.quaternion.copy(camera.quaternion)
+      if (!door) ringRef.current.quaternion.copy(camera.quaternion)
       const mat = ringRef.current.material as THREE.MeshBasicMaterial
       mat.opacity = hovered ? 0.55 : reduceMotion ? 0.24 : 0.24 + Math.sin(t * 1.3) * 0.06
     }
     if (dotRef.current) {
       dotRef.current.scale.setScalar(hovered ? 1.6 : 1)
-      dotRef.current.quaternion.copy(camera.quaternion)
+      if (!door) dotRef.current.quaternion.copy(camera.quaternion)
     }
   })
 
@@ -68,16 +70,16 @@ function Hotspot({
 
   return (
     <group position={position}>
-      <InteractionGlow mode="exterior" size={.62} hovered={hovered||active}/>
+      <InteractionGlow mode="exterior" size={door ? .32 : .46} hovered={hovered||active}/>
       {/* 隐形大碰撞球：实际可点击/可悬停区域（比可视光环大得多，易于选中） */}
       <mesh onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
-        <sphereGeometry args={[.75, 12, 12]} />
+        <sphereGeometry args={[door ? .24 : .6, 12, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <mesh ref={ringRef} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
-        <ringGeometry args={[0.14, 0.155, 32]} />
+        <ringGeometry args={[door ? .08 : .12, door ? .088 : .132, 32]} />
         <meshBasicMaterial
-          color={active ? '#ebd6ff' : '#c69aef'}
+          color={active ? '#7c3dba' : '#5e248f'}
           transparent
           opacity={0.6}
           side={THREE.DoubleSide}
@@ -86,7 +88,7 @@ function Hotspot({
       </mesh>
       <mesh ref={dotRef} onClick={onClick} onPointerOver={onOver} onPointerOut={onOut}>
         <circleGeometry args={[0.035, 16]} />
-        <meshBasicMaterial color="#ead5ff" transparent opacity={0.95} depthWrite={false} />
+        <meshBasicMaterial color="#6e2fa7" transparent opacity={0.95} depthWrite={false} />
       </mesh>
       {hovered && (
         <Html center distanceFactor={22} className="pointer-events-none select-none" zIndexRange={[20, 0]}>
@@ -114,7 +116,7 @@ export function Hotspots() {
 
   return (
     <group>
-      <Hotspot position={ANCHORS.door} action={enterHouse} labelZh="进屋看看" labelEn="STEP INSIDE" />
+      <Hotspot position={ANCHORS.door} door action={enterHouse} labelZh="进屋看看" labelEn="STEP INSIDE" />
       <Hotspot position={[0, 9.9, 1.65]} section="about" />
       <Hotspot position={ANCHORS.boat} action={startBoatRide} labelZh="乘船环岛" labelEn="MY INTERNSHIP" />
       <Hotspot position={ANCHORS.campfire} section="skills" />

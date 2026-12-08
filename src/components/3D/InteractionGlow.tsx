@@ -10,7 +10,7 @@ import { useSceneDetails } from '@/hooks/useSceneDetails'
 import { useObservatory } from '@/hooks/useObservatory'
 import { useBoatTour } from '@/hooks/useBoatTour'
 
-/** A small, depth-tested glimmer. It neither illuminates the room nor intercepts clicks. */
+/** A small, depth-tested glimmer. Its saturated purple stays visible on pale sand; clicks bubble to the object. */
 export function InteractionGlow({ position = [0, 0, 0], size = .25, mode = 'interior', enabled = true, hovered = false }: {
   position?: [number, number, number]
   size?: number
@@ -25,11 +25,11 @@ export function InteractionGlow({ position = [0, 0, 0], size = .25, mode = 'inte
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
       const u = (x + .5) / n * 2 - 1, v = (y + .5) / n * 2 - 1
       const r = Math.hypot(u, v)
-      const halo = Math.exp(-r * r * 6) * .38
+      const halo = Math.exp(-r * r * 4.5) * .64
       const star = Math.exp(-Math.min(Math.abs(u), Math.abs(v)) * 65) * Math.pow(Math.max(0, 1 - r), 3)
       const a = Math.min(1, halo + star) * (1 - THREE.MathUtils.smoothstep(r, .8, 1))
       const i = (y * n + x) * 4
-      data[i] = 219; data[i + 1] = 176; data[i + 2] = 255; data[i + 3] = Math.round(a * 255)
+      data[i] = 101; data[i + 1] = 43; data[i + 2] = 164; data[i + 3] = Math.round(a * 255)
     }
     const t = new THREE.DataTexture(data, n, n)
     t.colorSpace = THREE.SRGBColorSpace
@@ -49,13 +49,13 @@ export function InteractionGlow({ position = [0, 0, 0], size = .25, mode = 'inte
     const far = 1 - THREE.MathUtils.smoothstep(distance, mode === 'interior' ? 6 : 30, mode === 'interior' ? 10 : 55)
     const available = enabled && state.ready && state.mode === mode && !blocked && !(mode === 'interior' && indoor.moving)
     const phase = position[0] * 2.3 + position[1] * 1.7 + position[2]
-    const breath = state.reduceMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 1.25 + phase) * .12
-    const target = available ? near * far * (hovered ? .9 : .62) * breath : 0
+    const breath = state.reduceMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 1.25 + phase) * .06
+    const target = available ? near * far * (hovered ? 1 : .9) * breath : 0
     node.material.opacity = THREE.MathUtils.damp(node.material.opacity, target, 6, Math.min(dt, .1))
     node.visible = node.material.opacity > .008
     node.scale.setScalar(size * (state.reduceMotion ? 1 : 1 + Math.sin(clock.elapsedTime * 1.25 + phase) * .045))
   })
-  return <sprite ref={sprite} position={position} scale={size} raycast={() => {}}>
-    <spriteMaterial map={texture} transparent opacity={0} depthTest depthWrite={false} toneMapped={false} blending={THREE.AdditiveBlending}/>
+  return <sprite ref={sprite} position={position} scale={size} >
+    <spriteMaterial map={texture} transparent opacity={0} depthTest depthWrite={false} toneMapped={false} blending={THREE.NormalBlending}/>
   </sprite>
 }

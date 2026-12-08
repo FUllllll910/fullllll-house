@@ -1,3 +1,5 @@
+import { useLittleMoments } from '@/hooks/useLittleMoments'
+import { sfx } from '@/hooks/useAmbient'
 import { InteractionGlow } from './InteractionGlow'
 import { ArchitecturalSkin, roofTileGeometry } from './ArchitecturalSkin'
 import { CraftMaterial } from './CraftMaterial'
@@ -27,9 +29,10 @@ function RoofTiles() {
   </instancedMesh>
 }
 function WindChime() {
-  const ref=useRef<THREE.Group>(null),paused=useStore(s=>s.reduceMotion)
-  useFrame(({clock})=>{if(ref.current&&!paused)ref.current.rotation.z=Math.sin(clock.elapsedTime*1.3)*.06})
-  return <group position={[2.2,4.8,3.25]} ref={ref} onClick={e=>{if(e.delta>5)return;e.stopPropagation();approachObject('chime')}}>
+  const ref=useRef<THREE.Group>(null),age=useRef(10),paused=useStore(s=>s.reduceMotion),strike=useLittleMoments(s=>s.chimeStrike)
+  useEffect(()=>{if(strike)age.current=0},[strike])
+  useFrame(({clock},dt)=>{age.current+=Math.min(dt,.1);if(ref.current)ref.current.rotation.z=paused?0:Math.sin(clock.elapsedTime*1.3)*.04+Math.sin(age.current*12)*.25*Math.exp(-age.current*1.7)})
+  return <group position={[2.2,4.8,3.25]} ref={ref} onClick={e=>{if(e.delta>5)return;e.stopPropagation();approachObject('chime',()=>{useLittleMoments.getState().ringChime();sfx.chime()})}}>
    <InteractionGlow mode="exterior" position={[.14,-.4,.08]} size={.26}/>
     <mesh position={[0,-.17,0]}><cylinderGeometry args={[.01,.01,.34,5]}/><celMaterial color="#9f91aa"/></mesh>
     <mesh position={[0,-.4,0]}><sphereGeometry args={[.17,12,10,0,Math.PI*2,0,Math.PI*.6]}/><celMaterial color="#d6c3e3" side={THREE.DoubleSide}/></mesh>

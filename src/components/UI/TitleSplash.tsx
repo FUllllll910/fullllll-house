@@ -1,3 +1,4 @@
+import { ExplorationGuide } from './ExplorationGuide'
 import { useExploration } from '@/hooks/useExploration'
 import { useEffect, useState } from 'react'
 import { profile } from '@/data/profile'
@@ -57,8 +58,9 @@ export function TitleSplash() {
         className="mt-5 max-w-sm text-base leading-relaxed text-[#cfd8dc] fade-in"
         style={{ animationDelay: '1100ms' }}
       >
-        你好，我是{profile.name}。欢迎来到我的小岛。<br />随处走走，在日常与爱好里慢慢认识我。<br /><span className="text-sm text-[#d6b9ef]">留意物件旁的小小紫色星光，轻点即可探索。</span>
+        你好，我是{profile.name}。欢迎来到我的小岛。<br />随处走走，在日常与爱好里慢慢认识我。
       </p>
+      <ExplorationGuide/>
     </div>
   )
 }

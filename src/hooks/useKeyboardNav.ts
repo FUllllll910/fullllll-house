@@ -11,7 +11,7 @@ import { useArtModal } from './useArtModal'
 /**
  * 键盘导航：
  *  屋外：← / → 循环切换章节，1–5 直达，Esc 收起面板
- *  屋内：↑ / ↓（或 ← →）滚动导览，Esc 走出小屋
+ *  屋内：方向键 / WASD 由 InteriorCamera 控制行走，Esc 退出当前操作或出门
  * 输入框聚焦时自动忽略按键。
  */
 export function useKeyboardNav() {

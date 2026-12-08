@@ -1,3 +1,4 @@
+import { LittleMomentsPanel } from './LittleMomentsPanel'
 import { useKeepsakes } from '@/hooks/useKeepsakes'
 import { PlushControls } from './PlushControls'
 import { useHomeActivityClock } from '@/hooks/useHomeActivityClock'
@@ -27,7 +28,7 @@ export function InteriorPanel(){
  },[s.tvOpen])
  if(mode!=='interior')return null
  const current=s.moving?s.place:s.nearby,atView=!s.moving&&s.place===s.nearby
- const hasActivity=atView&&['living','sofa','kitchen','brewer','coffee','closet','tennis','photos','cabinet','records','desk','tv','balcony'].includes(s.place)
+ const hasActivity=atView&&['bedroom','living','sofa','kitchen','brewer','coffee','closet','tennis','photos','cabinet','records','desk','tv','balcony'].includes(s.place)
  const hold=(forward:number,side:number)=>{indoorInput.forward=forward;indoorInput.side=side}
  const go=(id:IndoorPlace)=>{setCollapsed(false);s.go(id)}
  const actions=<div className="context-action-list">{nearbyActions(current).map(id=><button key={id} disabled={s.moving} onClick={()=>go(id)}><span>{INDOOR_ACTION_LABELS[id]}</span><small>走近</small></button>)}</div>
@@ -42,6 +43,7 @@ export function InteriorPanel(){
     {s.place==='desk'&&<div className="context-action-list"><button onClick={()=>useKeepsakes.getState().open('certificates')}><span>翻阅书桌上的校园荣誉</span><small>打开</small></button></div>}
     {s.place==='tv'&&<div className="context-action-list"><button onClick={()=>useInterior.setState({tvOpen:true})}>打开电视</button></div>}
     {s.place==='balcony'&&<p className="context-cue">海风吹动窗纱，在这里停留一会儿。</p>}
+    <LittleMomentsPanel place={s.place}/>
     <details className="context-disclosure"><summary>附近还可以</summary>{actions}</details>
    </>:actions}
    {(windowIds[current]?.length??0)>0&&<details className="context-disclosure"><summary>身边的门窗</summary><div className="context-action-list">{windowIds[current]!.map(([id,label])=>{const on=id==='balcony'?s.balconyOpen:!!s.windows[id];return <button key={id} disabled={s.moving} aria-pressed={on} onClick={()=>id==='balcony'?s.toggleBalcony():s.toggleWindow(id)}><span>{label}</span><small>{on?'关上':'打开'}</small></button>})}</div></details>}
