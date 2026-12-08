@@ -24,7 +24,9 @@ WASD / 方向键行走，滚轮前后移动；移动端使用方向按钮。目�
 
 可点击的室内外物件旁有轻微呼吸的淡紫色星光，包括照片与唱片、咖啡与厨房、玩偶与兴趣用品、窗户、相册、贝壳、路灯、画架和望远镜。星光保留深度遮挡，不接受鼠标射线，不增加点光源或后处理；近距离、移动过场和弹窗时减弱或隐藏，遵守减少动态设置。
 
-公开网站：https://fullllll-house-cel-preview-owen.halvedhazel6.chatgpt.site
+公开网站：https://fullllll910.github.io/fullllll-house/
+
+正式分享地址使用 GitHub Pages，无需登录 GitHub 或 ChatGPT。`main` 保存完整源码与素材，`gh-pages` 保存本次构建的静态网站；更新源码后，重新构建并更新 `gh-pages` 即可发布。
 
 GitHub：https://github.com/FUllllll910/fullllll-house
 
